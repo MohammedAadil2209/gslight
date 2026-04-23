@@ -1,0 +1,6 @@
+[wokwi]
+version = 1
+
+[[net.forward]]
+from = "localhost:4000"
+to = "esp:0"

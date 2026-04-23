@@ -1,5 +1,6 @@
 
 import cv2
+from matplotlib.pylab import square
 import mediapipe as mp
 import paho.mqtt.client as mqtt
 import time
@@ -90,9 +91,9 @@ def main():
     if not cap.isOpened():
         raise RuntimeError("Cannot open webcam.")
 
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
-
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+    
     last_send  = 0.0
     last_cmd   = ""
     last_label = "—"
@@ -132,9 +133,11 @@ def main():
                 print(f"[{status}] Fingers={fingers} → {label}  (MQTT: {cmd})")
 
         draw_ui(frame, max(fingers, 0), last_label, last_ok)
-        cv2.imshow("Gesture Bulb — MQTT", frame)
-        if cv2.waitKey(1) & 0xFF == ord("q"):
-            break
+        square = cv2.resize(frame, (640, 480))
+        cv2.imshow("Gesture Bulb — MQTT", square)
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord("q") or key == 27:  # q or ESC
+          break
 
     client.loop_stop()
     client.disconnect()
